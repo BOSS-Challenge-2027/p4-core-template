@@ -4,6 +4,7 @@
 
 name: CI
 on:
+  workflow_dispatch:     # rebuild the template to republish its ccache
   pull_request:
   push:
     branches:
@@ -21,7 +22,9 @@ defaults:
 
 jobs:
   consensus-tests:
-    if: github.actor != 'diogenes-boss[bot]'   # the commit GitHub makes when generating a group repo is not a submission
+    # The commit GitHub makes when generating a group repo is not a submission: skip it. The
+    # template itself still builds on the bot's pushes, so its ccache gets published.
+    if: github.actor != 'diogenes-boss[bot]' || github.event.repository.is_template
     name: 'Ubuntu 24.04, consensus unit + functional tests'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
